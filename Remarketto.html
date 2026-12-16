@@ -4,14 +4,11 @@
 <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <script>
-/* theme: "system" (default), "light" or "dark"; resolved value goes on <html data-theme> */
+/* theme: light by default; dark only if the visitor chose it */
 (function(){
-  var pref = 'system';
-  try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') pref = t; } catch (e) {}
-  var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
-  var root = document.documentElement;
-  root.setAttribute('data-theme', pref === 'system' ? (dark ? 'dark' : 'light') : pref);
-  root.setAttribute('data-theme-pref', pref);
+  var theme = 'light';
+  try { if (localStorage.getItem('theme') === 'dark') theme = 'dark'; } catch (e) {}
+  document.documentElement.setAttribute('data-theme', theme);
 })();
 </script>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -30,14 +27,6 @@
   --font-body:"Hanken Grotesk", "Segoe UI", Arial, sans-serif;
   --font-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   --radius:18px; --max:1120px;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0A221C; --surface:#0F2F27; --tint:#123A30; --line:#1F4A3F;
-    --ink:#ECEFEA; --muted:#A7BAB2; --heading:#F3F1EA;
-    --band:#0F2F27; --band-ink:#F3F1EA; --band-muted:#A7BAB2; --tone:#1F4A3F; --tint2:#163F34; --green:#0E4B3C; --on-green:#FCFBF7; --on-green-muted:#BFD3CA; --peach:#2C2618; --peach-line:#4A3A1F; --mint:#123A30;
-    --orange:#F4A441; --on-orange:#0E4B3C; --focus:#F4A441; color-scheme:dark;
-  }
 }
 :root[data-theme="dark"]{
   --bg:#0A221C; --surface:#0F2F27; --tint:#123A30; --line:#1F4A3F;
@@ -699,8 +688,7 @@ details[open]{background:var(--tint)}
       <a class="hide-sm nl" href="#onetime">Amazon &amp; websites</a>
       <a class="hide-sm nl" href="#faq">FAQ</a>
       <div class="theme-switch" role="group" aria-label="Colour theme">
-        <button type="button" data-theme-set="system" aria-pressed="true" aria-label="Use system theme" title="System"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
-        <button type="button" data-theme-set="light" aria-pressed="false" aria-label="Use light theme" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+        <button type="button" data-theme-set="light" aria-pressed="true" aria-label="Use light theme" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
         <button type="button" data-theme-set="dark" aria-pressed="false" aria-label="Use dark theme" title="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
       </div>
       <a class="btn btn-orange" href="#contact">Talk to us</a>
@@ -1144,24 +1132,20 @@ details[open]{background:var(--tint)}
 </footer>
 
 <script>
-/* theme switch: system / light / dark */
+/* theme switch: light (default) / dark */
 (function(){
   const root = document.documentElement;
-  const mq = window.matchMedia('(prefers-color-scheme: dark)');
   const btns = document.querySelectorAll('[data-theme-set]');
-  const apply = pref => {
-    root.setAttribute('data-theme-pref', pref);
-    root.setAttribute('data-theme', pref === 'system' ? (mq.matches ? 'dark' : 'light') : pref);
-    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === pref)));
+  const apply = theme => {
+    root.setAttribute('data-theme', theme);
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === theme)));
   };
   btns.forEach(b => b.addEventListener('click', () => {
-    const pref = b.dataset.themeSet;
-    try { pref === 'system' ? localStorage.removeItem('theme') : localStorage.setItem('theme', pref); } catch (e) {}
-    apply(pref);
+    const theme = b.dataset.themeSet;
+    try { theme === 'dark' ? localStorage.setItem('theme', 'dark') : localStorage.removeItem('theme'); } catch (e) {}
+    apply(theme);
   }));
-  /* follow the device live while on "system" */
-  mq.addEventListener('change', () => { if (root.getAttribute('data-theme-pref') === 'system') apply('system'); });
-  apply(root.getAttribute('data-theme-pref') || 'system');
+  apply(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
 })();
 /* footer: current month & year (IST) */
 (function(){
