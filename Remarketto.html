@@ -551,7 +551,7 @@ summary::after{transition:transform .3s ease}
 details[open] summary::after{transform:rotate(180deg)}
 
 /* floating WhatsApp */
-.fab{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:55;display:flex;align-items:center;gap:10px;text-decoration:none}
+.fab{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:55;display:flex;align-items:center;gap:10px;text-decoration:none}
 .fab .bubble{width:58px;height:58px;border-radius:50%;background:var(--band);display:grid;place-items:center;position:relative;box-shadow:0 14px 30px -12px rgba(0,0,0,.5);transition:transform .25s ease}
 .fab .bubble::before,.fab .bubble::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--orange);animation:ring 2.6s ease-out infinite}
 .fab .bubble::after{animation-delay:1.3s}
